@@ -493,3 +493,28 @@ body {
         height: 230px;
     }
 }
+
+/* ========================================
+   INVENTARIO
+======================================== */
+
+.inventory-metrics {
+    margin-top: 20px;
+}
+
+.inventory-metrics .dashboard-card {
+    min-height: 115px;
+}
+
+#invTablaProductos td {
+    vertical-align: middle;
+}
+
+#invTablaProductos .badge {
+    font-weight: 600;
+    padding: 7px 10px;
+}
+
+#invMensaje {
+    min-height: 18px;
+}
