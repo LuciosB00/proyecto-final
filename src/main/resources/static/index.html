@@ -853,19 +853,237 @@
             </div>
 
 
+
             <!-- ENTREGAS -->
             <section class="view-section" id="entregas">
-                <div class="content-card">
-                    <h5>Gestión de entregas</h5>
-                    <p>Controlá los retiros locales y los envíos a domicilio.</p>
-                </div>
-            </section>
 
+                <div class="content-card">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                        <div>
+                            <h5 class="mb-1">Gestión de entregas</h5>
+                            <p class="text-muted mb-0">
+                                Controlá los retiros locales y los envíos a domicilio.
+                            </p>
+                        </div>
+
+                        <button class="btn btn-outline-primary" id="btnActualizarEntregas">
+                            <i class="bi bi-arrow-clockwise"></i>
+                            Actualizar
+                        </button>
+                    </div>
+
+                    <!-- INDICADORES -->
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body">
+                                    <p class="text-muted mb-1">Pendientes</p>
+                                    <h3 id="entregasPendientes">0</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body">
+                                    <p class="text-muted mb-1">En camino</p>
+                                    <h3 id="entregasEnCamino">0</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body">
+                                    <p class="text-muted mb-1">Entregadas</p>
+                                    <h3 id="entregasCompletadas">0</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- FILTROS -->
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-7">
+                            <input
+                                    type="text"
+                                    class="form-control"
+                                    id="buscarEntrega"
+                                    placeholder="Buscar por número de venta o dirección..."
+                            >
+                        </div>
+
+                        <div class="col-md-5">
+                            <select class="form-select" id="filtroEstadoEntrega">
+                                <option value="TODOS">Todos los estados</option>
+                                <option value="PENDIENTE">Pendientes</option>
+                                <option value="EN_CAMINO">En camino</option>
+                                <option value="ENTREGADO">Entregadas</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- TABLA -->
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead>
+                            <tr>
+                                <th>Venta</th>
+                                <th>Fecha</th>
+                                <th>Modalidad</th>
+                                <th>Destino</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                            </thead>
+
+                            <tbody id="tablaEntregas">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">
+                                    Cargando entregas...
+                                </td>
+                            </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div id="mensajeEntregas" class="mt-3"></div>
+
+                </div>
+
+            </section>
             <!-- REPORTES -->
             <section class="view-section" id="reportes">
-                <div class="content-card">
-                    <h5>Reportes</h5>
-                    <p>Consultá información y estadísticas de las operaciones.</p>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h4 class="mb-1">Reportes y estadísticas</h4>
+                        <p class="text-muted mb-0">
+                            Analizá las ventas, los estados de las operaciones y el inventario.
+                        </p>
+                    </div>
+
+                    <button class="btn btn-primary" id="btnActualizarReportes">
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Actualizar reportes
+                    </button>
+                </div>
+
+                <div id="mensajeReportes" class="alert d-none" role="alert"></div>
+
+                <!-- INDICADORES -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4">
+                        <div class="content-card h-100">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted mb-1">Total vendido</p>
+                                    <h3 class="mb-0" id="reporteTotalVendido">$0</h3>
+                                </div>
+                                <i class="bi bi-cash-stack fs-2 text-success"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="content-card h-100">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted mb-1">Total adeudado</p>
+                                    <h3 class="mb-0" id="reporteTotalAdeudado">$0</h3>
+                                </div>
+                                <i class="bi bi-wallet2 fs-2 text-warning"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="content-card h-100">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted mb-1">Cantidad de ventas</p>
+                                    <h3 class="mb-0" id="reporteCantidadVentas">0</h3>
+                                </div>
+                                <i class="bi bi-receipt fs-2 text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GRÁFICOS -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-lg-8">
+                        <div class="content-card h-100">
+                            <h5 class="mb-3">Ventas por mes</h5>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="reporteGraficoVentasMes"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-4">
+                        <div class="content-card h-100">
+                            <h5 class="mb-3">Ventas por estado</h5>
+                            <div style="position: relative; height: 300px;">
+                                <canvas id="reporteGraficoEstados"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRODUCTOS Y STOCK -->
+                <div class="row g-3">
+                    <div class="col-12 col-lg-5">
+                        <div class="content-card h-100">
+                            <h5 class="mb-3">
+                                <i class="bi bi-trophy me-2 text-warning"></i>
+                                Producto más vendido
+                            </h5>
+
+                            <div id="reporteProductoMasVendido" class="py-3">
+                                <p class="text-muted mb-0">Sin información disponible.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-7">
+                        <div class="content-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-exclamation-triangle me-2 text-warning"></i>
+                                    Productos con stock bajo
+                                </h5>
+                                <span class="badge bg-warning text-dark" id="reporteCantidadStockBajo">0</span>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th class="text-end">Stock disponible</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="reporteTablaStockBajo">
+                                    <tr>
+                                        <td colspan="2" class="text-center text-muted">
+                                            Sin productos para mostrar.
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -882,5 +1100,7 @@
 <script src="/js/productos.js"></script>
 <script src="/js/inventario.js"></script>
 <script src="/js/ventas.js"></script>
+<script src="/js/entregas.js"></script>
+<script src="/js/reportes.js"></script>
 </body>
 </html>

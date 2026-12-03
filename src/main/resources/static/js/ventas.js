@@ -845,9 +845,10 @@ async function manejarAccionVenta(event) {
 // ==========================================
 
 async function registrarPago(id) {
-    const venta = ventas.find(item => Number(item.id) === Number(id));
+    const venta = ventas.find(
+        item => Number(item.id) === Number(id)
+    );
 
-    // Si no está en la lista actual, consultamos la venta.
     let ventaActual = venta;
 
     if (!ventaActual) {
@@ -862,42 +863,51 @@ async function registrarPago(id) {
 
     const total = Number(ventaActual.total);
     const pagadoActual = Number(ventaActual.montoPagado || 0);
+    const saldoPendiente = Math.max(total - pagadoActual, 0);
+
+    if (saldoPendiente <= 0) {
+        mostrarMensaje("Esta venta ya está completamente pagada.", "info");
+        return;
+    }
 
     const entrada = prompt(
         `Venta #${id}\n` +
         `Total: ${formatoMoneda(total)}\n` +
         `Pagado hasta ahora: ${formatoMoneda(pagadoActual)}\n` +
-        `Saldo pendiente: ${formatoMoneda(obtenerSaldo(ventaActual))}\n\n` +
-        "Ingresá el monto total pagado hasta ahora:"
+        `Saldo pendiente: ${formatoMoneda(saldoPendiente)}\n\n` +
+        "Ingresá el importe del NUEVO pago:"
     );
 
     if (entrada === null) return;
 
-    const nuevoMonto = Number(entrada.replace(",", "."));
+    const nuevoPago = Number(entrada.trim().replace(",", "."));
 
-    if (!Number.isFinite(nuevoMonto) || nuevoMonto < pagadoActual) {
+    if (!Number.isFinite(nuevoPago) || nuevoPago <= 0) {
+        mostrarMensaje("Ingresá un importe válido mayor a cero.", "warning");
+        return;
+    }
+
+    if (nuevoPago > saldoPendiente) {
         mostrarMensaje(
-            "El monto debe ser válido y no puede ser menor al ya pagado.",
+            `El importe supera el saldo pendiente de ${formatoMoneda(saldoPendiente)}.`,
             "warning"
         );
         return;
     }
 
-    if (nuevoMonto > total) {
-        mostrarMensaje(
-            "El monto pagado no puede superar el total de la venta.",
-            "warning"
-        );
+    const nuevoMontoAcumulado = pagadoActual + nuevoPago;
+
+    const nuevoEstado = nuevoMontoAcumulado >= total
+        ? "PAGADO"
+        : "DEBE";
+
+    if (!confirm(
+        `¿Confirmás el pago de ${formatoMoneda(nuevoPago)}?\n\n` +
+        `Nuevo total abonado: ${formatoMoneda(nuevoMontoAcumulado)}\n` +
+        `Saldo restante: ${formatoMoneda(total - nuevoMontoAcumulado)}`
+    )) {
         return;
     }
-
-    const nuevoEstado = nuevoMonto >= total ? "PAGADO" : "DEBE";
-
-    const mensaje = ventaActual.estado === "EN_ESPERA"
-        ? "¿Confirmás esta venta y el descuento del stock?"
-        : "¿Confirmás la actualización del pago?";
-
-    if (!confirm(mensaje)) return;
 
     try {
         const response = await fetch(`${API_VENTAS}/${id}/pago`, {
@@ -907,27 +917,28 @@ async function registrarPago(id) {
             },
             body: JSON.stringify({
                 estado: nuevoEstado,
-                montoPagado: nuevoMonto
+                montoPagado: nuevoMontoAcumulado
             })
         });
 
         await obtenerRespuesta(response);
 
         mostrarMensaje(
-            ventaActual.estado === "EN_ESPERA"
-                ? "Venta confirmada correctamente."
-                : "Pago actualizado correctamente.",
+            nuevoEstado === "PAGADO"
+                ? "¡Venta completamente pagada!"
+                : "Pago registrado correctamente.",
             "success"
         );
 
+        document.activeElement?.blur();
         modalDetalleVenta.hide();
+
         await cargarVentas();
 
     } catch (error) {
         mostrarMensaje(error.message, "danger");
     }
 }
-
 
 // ==========================================
 // ACTUALIZAR ESTADO DE ENTREGA

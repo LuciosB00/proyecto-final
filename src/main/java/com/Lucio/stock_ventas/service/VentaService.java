@@ -300,7 +300,14 @@ public class VentaService {
         }
         venta.setEstadoEntrega(EstadoEntrega.ENTREGADO);
         venta.setFechaEntrega(LocalDateTime.now());
-        return ventaRepository.save(venta);
+
+        ventaRepository.saveAndFlush(venta);
+
+        // Recuperar la venta con sus detalles y productos cargados
+        return ventaRepository.findConDetallesById(id)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "No se pudo recuperar la venta: " + id
+                ));
     }
 
 }
