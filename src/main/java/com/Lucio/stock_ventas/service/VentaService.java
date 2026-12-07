@@ -144,7 +144,30 @@ public class VentaService {
             throw new IllegalArgumentException("El monto pagado no puede superar el total de la venta");
         }
         venta.setTotal(total);
-        // No se modifica stock en esta etapa
+
+        // Determinar el estado inicial según el pago realizado
+        if (montoPagado.compareTo(BigDecimal.ZERO) == 0) {
+            // Sin pago: queda como pedido pendiente de confirmación
+            venta.setEstado(EstadoVenta.EN_ESPERA);
+            venta.setEstadoEntrega(EstadoEntrega.NO_APLICA);
+
+        } else {
+            // Con pago parcial o completo: la venta queda confirmada
+            EstadoVenta estadoInicial = montoPagado.compareTo(total) == 0
+                    ? EstadoVenta.PAGADO
+                    : EstadoVenta.DEBE;
+
+            venta.setEstado(estadoInicial);
+
+            // Descontar stock al confirmar la venta
+            descontarStock(venta);
+
+            // Iniciar seguimiento del delivery
+            if (modalidad == ModalidadEntrega.DELIVERY) {
+                venta.setEstadoEntrega(EstadoEntrega.PENDIENTE);
+            }
+        }
+
         return ventaRepository.save(venta);
     }
 
@@ -201,36 +224,9 @@ public class VentaService {
         }
         // Si está en espera, estamos confirmando el pedido
         if (venta.getEstado() == EstadoVenta.EN_ESPERA) {
-            // Agrupar cantidades por producto y ordenar los IDs
-            Map<Long, Integer> cantidades = new TreeMap<>();
-            for (DetalleVenta detalle : venta.getDetalles()) {
-                cantidades.merge(
-                        detalle.getProducto().getId(),
-                        detalle.getCantidad(),
-                        Math::addExact
-                );
-            }
-            // Bloquear y comprobar todos los productos antes de descontar
-            Map<Long, Producto> productosBloqueados = new LinkedHashMap<>();
-            for (Map.Entry<Long, Integer> linea : cantidades.entrySet()) {
-                Producto producto = productoRepository
-                        .findActivoByIdForUpdate(linea.getKey())
-                        .orElseThrow(() -> new NoSuchElementException(
-                                "Producto activo no encontrado: " + linea.getKey()
-                        ));
-                if (producto.getStock() == null || producto.getStock() < linea.getValue()) {
-                    throw new IllegalStateException(
-                            "Stock insuficiente para el producto: "
-                                    + producto.getNombre()
-                    );
-                }
-                productosBloqueados.put(linea.getKey(), producto);
-            }
-            // Descontar stock después de validar todos los productos
-            for (Map.Entry<Long, Integer> linea : cantidades.entrySet()) {
-                Producto producto = productosBloqueados.get(linea.getKey());
-                producto.setStock(producto.getStock() - linea.getValue());
-            }
+
+            descontarStock(venta);
+
             // Iniciar el seguimiento de la entrega
             if (venta.getModalidadEntrega() == ModalidadEntrega.DELIVERY) {
                 venta.setEstadoEntrega(EstadoEntrega.PENDIENTE);
@@ -310,4 +306,50 @@ public class VentaService {
                 ));
     }
 
+    private void descontarStock(Venta venta) {
+
+        // Agrupar cantidades por producto y ordenar los IDs
+        Map<Long, Integer> cantidades = new TreeMap<>();
+
+        for (DetalleVenta detalle : venta.getDetalles()) {
+            cantidades.merge(
+                    detalle.getProducto().getId(),
+                    detalle.getCantidad(),
+                    Math::addExact
+            );
+        }
+
+        // Bloquear y comprobar todos los productos antes de descontar
+        Map<Long, Producto> productosBloqueados = new LinkedHashMap<>();
+
+        for (Map.Entry<Long, Integer> linea : cantidades.entrySet()) {
+
+            Producto producto = productoRepository
+                    .findActivoByIdForUpdate(linea.getKey())
+                    .orElseThrow(() -> new NoSuchElementException(
+                            "Producto activo no encontrado: " + linea.getKey()
+                    ));
+
+            if (producto.getStock() == null
+                    || producto.getStock() < linea.getValue()) {
+
+                throw new IllegalStateException(
+                        "Stock insuficiente para el producto: "
+                                + producto.getNombre()
+                );
+            }
+
+            productosBloqueados.put(linea.getKey(), producto);
+        }
+
+        // Descontar stock después de validar todos los productos
+        for (Map.Entry<Long, Integer> linea : cantidades.entrySet()) {
+
+            Producto producto = productosBloqueados.get(linea.getKey());
+
+            producto.setStock(
+                    producto.getStock() - linea.getValue()
+            );
+        }
+    }
 }

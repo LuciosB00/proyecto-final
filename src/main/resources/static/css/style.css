@@ -518,3 +518,225 @@ body {
 #invMensaje {
     min-height: 18px;
 }
+
+.modal-content {
+    background-color: #ffffff !important;
+    color: #212529 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
+}
+
+.modal-dialog-scrollable .modal-content > form {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    overflow: hidden;
+}
+
+.modal-dialog-scrollable .modal-content > form {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    overflow: hidden;
+}
+
+.modal-dialog-scrollable .modal-body {
+    overflow-y: auto !important;
+}
+
+
+/* ========================================
+   LOGIN
+======================================== */
+
+.login-page {
+    min-height: 100vh;
+    background:
+            radial-gradient(circle at 15% 20%, rgba(67, 137, 232, 0.10), transparent 30%),
+            radial-gradient(circle at 85% 80%, rgba(67, 137, 232, 0.08), transparent 30%),
+            #f4f7fb;
+    font-family: 'Inter', sans-serif;
+}
+
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    background: #ffffff;
+    border: 1px solid #e8edf5;
+    border-radius: 18px;
+    padding: 40px;
+    box-shadow: 0 15px 45px rgba(25, 45, 75, 0.08);
+}
+
+.login-brand {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.login-logo {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf2ff;
+    color: #4389e8;
+    border-radius: 16px;
+    font-size: 27px;
+}
+
+.login-brand h1 {
+    font-size: 25px;
+    font-weight: 800;
+    color: #172b4d;
+    margin-bottom: 5px;
+}
+
+.login-brand h1 span {
+    color: #4389e8;
+}
+
+.login-brand p,
+.login-heading p {
+    color: #8290a5;
+    font-size: 13px;
+    margin: 0;
+}
+
+.login-heading {
+    margin-bottom: 25px;
+}
+
+.login-heading h2 {
+    color: #172b4d;
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.login-card .form-label {
+    color: #34445e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.login-input {
+    border: 1px solid #dce4ef;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.login-input .input-group-text {
+    background: #ffffff;
+    border: none;
+    color: #8290a5;
+}
+
+.login-input .form-control {
+    border: none;
+    box-shadow: none;
+    font-size: 13px;
+    padding: 12px 8px;
+}
+
+.login-input .btn {
+    border: none;
+    background: #ffffff;
+    color: #8290a5;
+}
+
+.login-input:focus-within {
+    border-color: #4389e8;
+    box-shadow: 0 0 0 3px rgba(67, 137, 232, 0.12);
+}
+
+.login-button {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    margin-top: 20px;
+    border-radius: 9px;
+    background: #4389e8;
+    border-color: #4389e8;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.login-button:hover {
+    background: #3275d0;
+    border-color: #3275d0;
+}
+
+.login-footer {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f5;
+    text-align: center;
+    color: #8290a5;
+    font-size: 11px;
+}
+
+.login-footer i {
+    margin-right: 5px;
+    color: #4389e8;
+}
+
+.login-copyright {
+    margin-top: 20px;
+    color: #98a4b5;
+    font-size: 11px;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 30px 22px;
+    }
+}
+
+/* Corrección definitiva de centrado del login */
+
+html,
+body.login-page {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+}
+
+body.login-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+}
+
+body.login-page .login-container {
+    width: 100%;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    padding: 30px 20px;
+}
+
+body.login-page .login-card {
+    width: 100%;
+    max-width: 430px;
+    margin: 0;
+}
+
+body.login-page .login-copyright {
+    text-align: center;
+}
